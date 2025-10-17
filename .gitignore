@@ -1,0 +1,5 @@
+# Project exclude paths
+/booking-service/target/
+/eureka-server/target/
+/gateway-service/target/
+/hotel-service/target/
