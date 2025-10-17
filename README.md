@@ -1,96 +1,98 @@
 # Hotel Booking System
 
-Полноценная система бронирования отелей, построенная на микросервисной архитектуре.
+Система бронирования отелей.
 
 ## 📋 Содержание
 
-- [Архитектура](#архитектура)
-- [Сервисы](#сервисы)
 - [Технологии](#технологии)
 - [Запуск](#запуск)
-- [Документация API](#документация-api)
-- [Разработка](#разработка)
-- [Тестирование](#тестирование)
-- [Мониторинг](#мониторинг)
-
-## 🏗️ Архитектура
-
-Система состоит из следующих микросервисов:
-
-1. **API Gateway** - Единая точка входа для всех запросов
-2. **Service Discovery** (Eureka) - Обнаружение и регистрация сервисов
-3. **Config Server** - Централизованное хранение конфигураций
-4. **Booking Service** - Управление бронированиями
-5. **Hotel Service** - Управление отелями и номерами
-6. **User Service** - Аутентификация и управление пользователями
-7. **Notification Service** - Отправка уведомлений
+- [API Endpoints](#api-endpoints)
 
 ## 🛠️ Технологии
 
 - **Язык**: Java 17
-- **Фреймворк**: Spring Boot 3.x, Spring Cloud
-- **База данных**: PostgreSQL, Redis (кеширование)
-- **Аутентификация**: JWT, OAuth2
-- **Обмен сообщениями**: Apache Kafka
-- **Мониторинг**: Prometheus, Grafana
-- **Логирование**: ELK Stack
-- **Контейнеризация**: Docker, Kubernetes
-- **CI/CD**: GitHub Actions, ArgoCD
+- **Фреймворк**:
+    - Spring Boot 3.x
+    - Spring Security
+    - Spring Data JPA
+- **База данных**: PostgreSQL
+- **Аутентификация**: JWT
+- **Сборка**: Maven
+- **Дополнительно**:
+    - MapStruct для маппинга DTO
+    - Lombok
 
 ## 🚀 Запуск
 
 ### Требования
 
-- Docker и Docker Compose
-- JDK 17
+- Java 17
 - Maven 3.8+
+- PostgreSQL 13+
 
-### Локальный запуск
+### Настройка базы данных
 
-1. Клонируйте репозиторий:
-   ```bash
-   git clone [https://github.com/yourusername/hotel-booking-system.git](https://github.com/yourusername/hotel-booking-system.git)
-   cd hotel-booking-system
+1. Создайте базу данных:
+   ```sql
+   CREATE DATABASE booking_db;
    ```
-Запустите инфраструктуру:
-```bash
-docker-compose -f docker-compose.infrastructure.yml up -d
+Настройте доступ в application.yml:
+  ```yaml
+spring:
+datasource:
+url: jdbc:postgresql://localhost:5432/booking_db
+username: ваш_пользователь
+password: ваш_пароль
 ```
-Соберите и запустите сервисы:
+Запуск приложения
 ```bash
+# Сборка проекта
 mvn clean install
-java -jar booking-service/target/booking-service.jar
-````
-# Аналогично для других сервисов
-📚 Документация API
-Доступна по адресу после запуска:
 
-Swagger UI: http://localhost:8080/swagger-ui.html
-OpenAPI спецификация: http://localhost:8080/v3/api-docs
+# Запуск приложения
+mvn spring-boot:run
+```
+🔌 API Endpoints
+Аутентификация
+```http
+POST /api/auth/register - Регистрация нового пользователя
+json
+{
+"username": "user",
+"password": "password123"
+}
+POST /api/auth/login - Вход в систему
+json
+{
+"username": "user",
+"password": "password123"
+}
+Бронирования
+GET /api/bookings - Получить список бронирований
+GET /api/bookings/{id} - Получить бронирование по ID
+POST /api/bookings - Создать новое бронирование
+json
+{
+"roomId": 1,
+"startDate": "2025-10-20",
+"endDate": "2025-10-25"
+}
+DELETE /api/bookings/{id}/cancel - Отменить бронирование
+```
 🛠️ Разработка
-Настройка окружения
-Установите JDK 17 и настройте JAVA_HOME
-Установите Docker и Docker Compose
-Настройте IDE (рекомендуется IntelliJ IDEA)
+- Настройка окружения
+- Импортируйте проект в IntelliJ IDEA как Maven проект
+- Настройте JDK 17
+
+Установите плагины:
+- Lombok
+- MapStruct
+
 Сборка
 ```bash
 mvn clean install
 ```
-Форматирование кода
-```bash
-mvn spotless:apply
-```
-
-📊 Мониторинг
-Доступ к инструментам мониторинга:
-
-Prometheus: http://localhost:9090
-Grafana: http://localhost:3000 (admin/admin)
-Kibana: http://localhost:5601
-☁️ Развертывание
-Продакшн
-```bash
-# Сборка образов
-mvn spring-boot:build-image
-```
-
+🔒 Безопасность
+Аутентификация через JWT токен
+Пароли хранятся в зашифрованном виде (BCrypt)
+Ролевая модель доступа (USER, ADMIN)
